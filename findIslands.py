@@ -2,6 +2,7 @@ import math,numpy,random,sys
 import fasta
 
 
+
 ## Main
 
 if __name__ == "__main__":
