@@ -2,7 +2,7 @@ import math, numpy, random, sys
 import fasta
 
 
-def viterbi(seq, transD):
+def forward(seq, transD):
     ''' Takes sequence seq and matrix of transition probabilities transD, uses forward algorithm to fill in a score table and backtracking table, returns those two tables'''
     scM = [
         [math.log(0.5)],
