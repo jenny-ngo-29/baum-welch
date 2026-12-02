@@ -1,6 +1,35 @@
 import math, numpy, random, sys
 import fasta
 
+def predictSeq(seq, transD = {}, oldLL = None):
+    bases = ['A', 'C', 'G', 'T']
+    if transD == {}:
+        # then initialize as and es
+        for i in bases:
+            for j in bases:
+                transD[i + j] = 0
+        oldEs = [[0] * 4] * 2 # Without island A, C, G, T; Within island A, C, G, T
+
+    for j, val in enumerate(seq):
+        scM, btM = forward(seq[:j], transD)
+        P = sum(scM[-1]) # or f?
+        f_in = scM[-1][1]
+        f_out = scM[-1][0]
+        # call backwards to get bki
+        b = None
+
+        # update transD (A)
+        for first in bases:
+            for second in bases:
+                transD[first + second] =
+
+    newLL = #...
+    newAs = #...
+    newEs = #...
+    if newLL - oldLL < threshold:
+        return newAs, newEs, newLL
+    else:
+        return predictSeq(seq, newAs, newEs, newLL)
 
 def forward(seq, transD):
     ''' Takes sequence seq and matrix of transition probabilities transD, uses forward algorithm to fill in a score table and backtracking table, returns those two tables'''
