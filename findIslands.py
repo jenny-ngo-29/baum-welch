@@ -1,5 +1,6 @@
-import math, numpy, random, sys
+import math, random, sys
 import fasta
+import numpy as np
 
 def predictSeq(seq, transD = {}, oldLL = None):
     bases = ['A', 'C', 'G', 'T']
@@ -7,8 +8,8 @@ def predictSeq(seq, transD = {}, oldLL = None):
         # then initialize as and es
         for i in bases:
             for j in bases:
-                transD[i + j] = 0
-        oldEs = [[0] * 4] * 2 # Without island A, C, G, T; Within island A, C, G, T
+                transD[i + j] = np.random.random()
+        oldEs = np.ones(size=(2, 4))# Without island A, C, G, T; Within island A, C, G, T
 
     for j, val in enumerate(seq):
         scM, btM = forward(seq[:j], transD)
