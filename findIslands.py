@@ -12,9 +12,20 @@ def predictSeq(seq, transD = {}, oldLL = None):
         oldEs = np.ones(size=(2, 4))# Without island A, C, G, T; Within island A, C, G, T
 
 
+    # calculate the dp table
+    # p is the sum of the last two
+    # f and b iterate through
 
-def viterbi(seq, transD):
-    ''' Takes sequence seq and matrix of transition probabilities transD, uses viterbi algorithm to fill in a score table and backtracking table, returns those two tables'''
+    # newLL = #...
+    # newAs = #...
+    # newEs = #...
+    if newLL - oldLL < threshold:
+        return newAs, newEs, newLL
+    else:
+        return predictSeq(seq, newAs, newEs, newLL)
+
+def forward(seq, transD):
+    ''' Takes sequence seq and matrix of transition probabilities transD, uses forward algorithm to fill in a score table and backtracking table, returns those two tables'''
     scM = [
         [math.log(0.5)],
         [math.log(0.5)]
