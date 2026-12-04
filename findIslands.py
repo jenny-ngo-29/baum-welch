@@ -11,18 +11,10 @@ def predictSeq(seq, transD = {}, oldLL = None):
                 transD[i + j] = np.random.random()
         oldEs = np.ones(size=(2, 4))# Without island A, C, G, T; Within island A, C, G, T
 
-    for j, val in enumerate(seq):
-        scM, btM = forward(seq[:j], transD)
-        P = sum(scM[-1]) # or f?
-        f_in = scM[-1][1]
-        f_out = scM[-1][0]
-        # call backwards to get bki
-        b = None
 
-        # update transD (A)
-        for first in bases:
-            for second in bases:
-                transD[first + second] =
+    # calculate the dp table
+    # p is the sum of the last two
+    # f and b iterate through
 
     newLL = #...
     newAs = #...
@@ -62,20 +54,6 @@ def forward(seq, transD):
             btM[1].append(0)
         else:
             btM[1].append(1)
-
-        # if p_nono > p_yesno:
-        #     scM[0].append(p_nono)
-        #     btM[0].append(0)  # previous is no island
-        # else:
-        #     scM[0].append(p_yesno)
-        #     btM[0].append(1)  # previous is island
-        #
-        # if p_noyes > p_yesyes:
-        #     scM[1].append(p_noyes)
-        #     btM[1].append(0)
-        # else:
-        #     scM[1].append(p_yesyes)
-        #     btM[1].append(1)
     return scM, btM
 
 
