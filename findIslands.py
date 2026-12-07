@@ -98,7 +98,7 @@ def bt(seq, scM, btM):
     else:
         sequence += seq[0].lower()
         prev = btM[1][0]
-    for i in range(1, len(seq) - 1, 1):
+    for i in range(0, len(seq) - 1, 1): #change to 1 if it doesnt works
         if prev == 0:
             sequence += seq[i].upper()
             prev = btM[0][i]
