@@ -3,7 +3,7 @@ import fasta
 import numpy as np
 from context import *
 
-def predictSeq(seq, transD = {}, oldEs = None, oldLL = float('-inf')):
+def predictSeq(seq, transD = {}, oldEs = None, oldLL = float('-inf'), iteration = 0, maxIterations = 100):
     bases = ['A', 'C', 'G', 'T']
     island_bases = ['a', 'c', 'g', 't']
 
@@ -14,16 +14,15 @@ def predictSeq(seq, transD = {}, oldEs = None, oldLL = float('-inf')):
         # then initialize as and es
         for i in bases + island_bases:
             probs = np.random.random(8)
+            for j in range(8):
+                if(i.islower() == (bases + island_bases)[j].islower()):
+                    probs[j] *= 50
             probs /= np.sum(probs)
             for j, prob in zip(bases + island_bases, probs):
                 transD[i + j] = math.log(prob)
 
-        #     for j in bases + island_bases:
-        #         transD[i + j] = math.log(np.random.random())
-        # oldEs = np.zeros(shape=(4))# Without island A, C, G, T; Within island A, C, G, T
     # pseudocount initialization
     oldEs = {i + j: float('-inf') for i in bases + island_bases for j in bases + island_bases}
-    
     f = forward(seq, transD)[0]
     b = backward(seq, transD)[0]
     oldLL = np.logaddexp(f[0][-1], f[1][-1])
@@ -50,36 +49,29 @@ def predictSeq(seq, transD = {}, oldEs = None, oldLL = float('-inf')):
 
                 oldEs[first + second] = np.logaddexp(oldEs[first + second],
                                                      fi + transD[first+second] + bl - oldLL)
-    # get new LL
+    # turning counts into probs
     newTransD = transD.copy()
 
     for first in bases + island_bases:
         sum = np.logaddexp.reduce([oldEs[first + second] for second in bases + island_bases])
+        if sum == float('-inf'):
+            continue
         for second in bases + island_bases:
             newTransD[first + second] = oldEs[first + second] - sum
-    
+   
     f2 = forward(seq, newTransD)[0]
     newLL = np.logaddexp(f2[0][-1],f2[1][-1])
 
-    # for k in bases + island_bases:
-    #     for i in range(len(seq)):
-    #         if(seq[i] != k):
-    #             continue
-    #         oldEs[bases.index(k)] = np.logaddexp(f[0][i], b[0][i]) 
-
-    
-    # newLL = max(vScm[0][len(seq)-1], vScm[1][len(seq)-1])
-    # calculate the dp table
-    # p is the sum of the last two
-    # f and b iterate through
-    if abs(newLL - oldLL) < 0.5:
+    #termination
+    if newLL - oldLL < 0.25 or iteration >= maxIterations:
         # return seq, transD
-        vScm, vbt = viterbi(seq, transD)
+        vScm, vbt = viterbi(seq, newTransD)
         return newTransD, oldEs, newLL, forwardBt(seq, vScm, vbt)
     else:
         # print(f"New likelihood{newLL}")
+        # print(f"oldLL {oldLL}")
         print(f"Difference in likelihoods{newLL - oldLL}")
-        return predictSeq(seq, newTransD, oldEs, newLL)
+        return predictSeq(seq, newTransD, oldEs, newLL, iteration +1, maxIterations)
     
 def viterbi(seq,transD):
     tsScM = [[None]*len(seq) for _ in range(2)]
